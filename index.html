@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>גלריית מודלים תלת־ממדיים</title>
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"
+    ></script>
+    <style>
+      :root {
+        --bg: #1b140f;
+        --card: #33261c;
+        --text: #f6efe6;
+        --muted: #d2c2b0;
+        --accent: #d7a15a;
+        --accent-dark: #8a5a24;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", "Arial Hebrew", Arial, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #3a2a1d 0%, var(--bg) 48%) no-repeat var(--bg);
+      }
+
+      .hero {
+        padding: 48px 20px 20px;
+        text-align: center;
+      }
+
+      .hero h1 {
+        margin: 0 0 10px;
+        font-size: clamp(1.8rem, 5vw, 3.2rem);
+        text-wrap: balance;
+      }
+
+      .nowrap {
+        white-space: nowrap;
+      }
+
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 340px));
+        justify-content: center;
+        gap: 24px;
+        width: min(1100px, calc(100% - 32px));
+        margin: 24px auto 56px;
+      }
+
+      .card {
+        overflow: hidden;
+        background: var(--card);
+        border: 1px solid rgba(215, 161, 90, 0.18);
+        border-radius: 22px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      .card img {
+        display: block;
+        width: 100%;
+        height: 380px;
+        object-fit: contain;
+        background: #201810;
+      }
+
+      .card-body {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px 18px;
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+
+      .btn-3d {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border: 0;
+        border-radius: 12px;
+        color: #2a1a0c;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        background: linear-gradient(#f0c27a, var(--accent));
+        box-shadow: 0 5px 0 var(--accent-dark), 0 9px 14px rgba(0, 0, 0, 0.28);
+      }
+
+      .btn-3d:hover {
+        filter: brightness(1.06);
+      }
+
+      .btn-3d:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 var(--accent-dark), 0 4px 8px rgba(0, 0, 0, 0.28);
+      }
+
+      .viewer {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        background: #0d0b09;
+      }
+
+      .viewer[hidden] {
+        display: none;
+      }
+
+      .viewer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #140e0a;
+      }
+
+      .viewer-bar h2 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+
+      .close-btn {
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 10px;
+        background: #efe4d6;
+        color: #2a1a0c;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .stage {
+        position: relative;
+        overflow: hidden;
+        background: #111;
+      }
+
+      model-viewer {
+        display: block;
+        width: 100%;
+        height: 100%;
+        direction: ltr;
+        --progress-bar-color: var(--accent);
+      }
+
+      .viewer-status {
+        margin: 0;
+        padding: 10px 16px 16px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 640px) {
+        .hero {
+          padding-top: 32px;
+        }
+
+        .gallery {
+          grid-template-columns: 1fr;
+        }
+
+        .card img {
+          height: 340px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero" id="page-header">
+      <h1>גלריית מודלים <span class="nowrap">תלת־ממדיים</span></h1>
+      <p>לחצו על כפתור <span class="nowrap">התלת־ממד</span> כדי לפתוח את המודל במסך מלא</p>
+    </header>
+
+    <main id="page-main">
+      <section class="gallery" id="gallery" aria-label="גלריה"></section>
+    </main>
+
+    <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+      <div class="viewer-bar">
+        <h2 id="viewer-title"></h2>
+        <button type="button" class="close-btn" id="close-viewer">סגור ✕</button>
+      </div>
+      <div class="stage" id="stage"></div>
+      <p class="viewer-status" id="viewer-status" role="status"></p>
+    </div>
+
+    <script>
+      const ASSETS = "https://zahiz22.github.io/3d-models-tuvia/";
+
+      // To add a gallery item, copy one block and change the title and file names.
+      const galleryItems = [
+        { title: "שולחן קפה", image: "table1.jpg", model: "table1.glb" },
+        { title: "פריט מעוצב", image: "test1.jpg", model: "test1.glb" },
+      ];
+
+      const CUBE_ICON =
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>';
+      const READY_TEXT = "גררו כדי לסובב, והשתמשו בגלגלת או בשתי אצבעות כדי להגדיל";
+      const ERROR_TEXT = "לא ניתן לטעון את המודל. נסו שוב מאוחר יותר.";
+
+      const gallery = document.getElementById("gallery");
+      const viewer = document.getElementById("viewer");
+      const viewerTitle = document.getElementById("viewer-title");
+      const viewerStatus = document.getElementById("viewer-status");
+      const stage = document.getElementById("stage");
+      const closeBtn = document.getElementById("close-viewer");
+      const pageParts = [document.getElementById("page-header"), document.getElementById("page-main")];
+
+      let opener = null;
+      let fullscreenSince = 0;
+
+      function setViewerOpen(open) {
+        viewer.hidden = !open;
+        document.body.style.overflow = open ? "hidden" : "";
+        pageParts.forEach((part) => (part.inert = open));
+      }
+
+      function openViewer(item, button) {
+        opener = button;
+        viewerTitle.textContent = item.title;
+        viewerStatus.textContent = "טוען מודל...";
+        setViewerOpen(true);
+
+        const model = document.createElement("model-viewer");
+        const attrs = {
+          alt: item.title,
+          "camera-controls": "",
+          "auto-rotate": "",
+          "shadow-intensity": "1",
+          loading: "eager",
+          src: ASSETS + item.model,
+        };
+        for (const [name, value] of Object.entries(attrs)) model.setAttribute(name, value);
+
+        let done = false;
+        model.addEventListener("progress", (event) => {
+          const percent = Math.round(event.detail.totalProgress * 100);
+          if (!done && percent > 0 && percent < 100) viewerStatus.textContent = `טוען מודל... ${percent}%`;
+        });
+        model.addEventListener("load", () => {
+          done = true;
+          viewerStatus.textContent = READY_TEXT;
+        });
+        model.addEventListener("error", () => {
+          done = true;
+          viewerStatus.textContent = ERROR_TEXT;
+        });
+        stage.replaceChildren(model);
+        closeBtn.focus();
+
+        if (viewer.requestFullscreen) {
+          viewer.requestFullscreen().catch(() => {
+            // The overlay already fills the window if fullscreen is unavailable.
+          });
+        }
+      }
+
+      function closeViewer() {
+        if (viewer.hidden) return;
+        setViewerOpen(false);
+        stage.replaceChildren();
+        fullscreenSince = 0;
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        if (opener) opener.focus();
+      }
+
+      for (const item of galleryItems) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `<img loading="lazy" /><div class="card-body"><h2></h2><button type="button" class="btn-3d">${CUBE_ICON}<span>תלת־ממד</span></button></div>`;
+
+        const img = card.querySelector("img");
+        img.src = ASSETS + item.image;
+        img.alt = item.title;
+        card.querySelector("h2").textContent = item.title;
+
+        const button = card.querySelector("button");
+        button.setAttribute("aria-label", `תלת־ממד: ${item.title}`);
+        button.addEventListener("click", () => openViewer(item, button));
+        gallery.append(card);
+      }
+
+      closeBtn.addEventListener("click", closeViewer);
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeViewer();
+      });
+
+      // Leaving browser fullscreen (for example with Esc) also closes the viewer.
+      document.addEventListener("fullscreenchange", () => {
+        if (document.fullscreenElement) {
+          fullscreenSince = Date.now();
+        } else if (fullscreenSince && Date.now() - fullscreenSince > 1000) {
+          closeViewer();
+        }
+      });
+    </script>
+  </body>
+</html>
